@@ -28,6 +28,9 @@ test("estoquista cadastra catálogo, individualiza peça e consulta etiqueta e h
   await product.getByRole("button", { name: "Cadastrar produto" }).click();
   await expect(product.getByRole("status")).toHaveText("Operação registrada.");
   await page.getByText("Entrada de unidade física", { exact: true }).click();
+  await page.getByLabel("Filtrar modelos por SKU ou nome").fill(code);
+  await page.getByRole("button", { name: "Buscar modelo" }).click();
+  await page.waitForURL("**/estoque?modelo=" + code);
   const entry = page
     .locator("form")
     .filter({ has: page.locator('select[name="produto"]') });
@@ -54,8 +57,9 @@ test("estoquista cadastra catálogo, individualiza peça e consulta etiqueta e h
       page.getByAltText(alt).getAttribute("src"),
     ),
   );
-  const qrDimensions = Buffer.from(labels[0]!.split(",")[1],"base64")
-    .toString().match(/viewBox="0 0 (\d+) (\d+)"/);
+  const qrDimensions = Buffer.from(labels[0]!.split(",")[1], "base64")
+    .toString()
+    .match(/viewBox="0 0 (\d+) (\d+)"/);
   expect(qrDimensions).not.toBeNull();
   expect(qrDimensions![1]).toEqual(qrDimensions![2]);
   await page.goto("/painel/inventario");

@@ -1,0 +1,16 @@
+name: Aprovar publicação em produção
+on:
+  workflow_dispatch:
+    inputs:
+      staging_run:
+        description: ID da execução homologada pela loja
+        required: true
+        type: string
+permissions: { contents: read, actions: read }
+concurrency: { group: entrega-vivace, cancel-in-progress: false }
+jobs:
+  production:
+    uses: ./.github/workflows/publish.yml
+    with:
+      target: production
+      staging_run: ${{ inputs.staging_run }}

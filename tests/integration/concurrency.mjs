@@ -1,11 +1,14 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
+import { localDocker } from "../../scripts/local-docker.mjs";
+localDocker();
 
 // A fresh database in this project's local Compose service. Copy schema only.
 const database = "vivace_test_" + randomUUID().replaceAll("-", "");
 const compose = [
   "compose",
+  "-f", "compose.yaml", "-p", "vivace-fundacao",
   "--env-file",
   ".local/stack.env",
   "exec",
@@ -42,7 +45,13 @@ try {
   for (const name of readdirSync("supabase/migrations").sort()) {
     sql(readFileSync("supabase/migrations/" + name, "utf8"));
   }
-  const suites = ["concurrency", "stock", "stock-approval"];
+  const suites = [
+    "concurrency",
+    "stock",
+    "stock-approval",
+    "media",
+    "pagination",
+  ];
   sql(
     suites
       .map((name) => readFileSync("tests/integration/" + name + ".sql", "utf8"))
@@ -51,6 +60,29 @@ try {
   console.log(
     "PostgreSQL validado: seis disputas concorrentes, quinze movimentos, aprovações e conferência patrimonial.",
   );
+  if (process.argv.includes("--load")) {
+    sql(readFileSync("tests/integration/load-fixture.sql", "utf8"));
+    console.log(
+      run(
+        "pgbench",
+        [
+          "-n",
+          "-U",
+          "postgres",
+          "-c",
+          "8",
+          "-j",
+          "4",
+          "-T",
+          "20",
+          "-f",
+          "/dev/stdin",
+          database,
+        ],
+        readFileSync("tests/integration/load.pgbench", "utf8"),
+      ),
+    );
+  }
 } finally {
   run("dropdb", ["-U", "postgres", database]);
 }

@@ -23,7 +23,7 @@ O navegador envia formulários às Server Actions do Next.js. As ações validam
 - O ambiente Windows usa Compose com portas vinculadas explicitamente ao loopback. O PostgreSQL 17 escuta apenas dentro da rede do projeto. O gateway local expõe Auth e PostgREST na mesma origem. A configuração do Supabase CLI fica disponível para portabilidade das migrations e do template. O caminho de execução testado está no README.
 - O banco tem um único registro de empresa. Os perfis e os eventos pertencem à mesma joalheria. As permissões se aplicam por função e pessoa.
 - O manifesto PWA oferece nome, tema e ícones instaláveis. O service worker mantém os dados operacionais na rede. A interface autenticada exige conexão.
-- O adaptador OpenNext usa o runtime Node, com binding `EVIDENCIAS` reservado a um bucket R2 privado. A equipe do adaptador classifica o suporte ao Proxy Node como experimental. Validar o Worker com Auth de homologação e limites do plano antes de decidir pela publicação. [OpenNext para Cloudflare](https://opennext.js.org/cloudflare) · [Buckets privados e públicos](https://developers.cloudflare.com/r2/buckets/public-buckets/)
+- O adaptador OpenNext usa o runtime Node, com binding `EVIDENCIAS` de um bucket R2 privado por ambiente. A equipe do adaptador classifica o suporte ao Proxy Node como experimental. Validar o Worker com Auth de homologação e limites do plano antes de decidir pela publicação. [OpenNext para Cloudflare](https://opennext.js.org/cloudflare) · [Buckets privados e públicos](https://developers.cloudflare.com/r2/buckets/public-buckets/)
 
 ## Referências de joalheria
 
@@ -36,4 +36,22 @@ O navegador envia formulários às Server Actions do Next.js. As ações validam
 ## Limite desta entrega
 
 Configurações, autorização individual, auditoria, sessões, estoque, movimentações e inventário operam com o banco local. As telas patrimoniais consultam `stock_read` e as Server Actions enviam comandos transacionais a `stock_command`. O servidor gera etiquetas com bwip-js. A câmera usa ZXing no navegador, com autorização do dispositivo e encerramento da captura após leitura. A referência do pedido externo, o destinatário, o local e o responsável ficam vinculados à solicitação aprovada. A ordem de manutenção completa, o aceite do cliente e o expurgo físico de evidências continuam no escopo dos módulos seguintes.
+
+## Revisão operacional de 13 de dezembro de 2026
+
+| Camada | Implementação e dependências em operação |
+| --- | --- |
+| Navegador | React, formulários e câmera ZXing carregada sob demanda. PWA no computador e celular. Impressão pelo navegador. Nenhum driver Windows, processo persistente ou gerador de PDF no servidor. |
+| Aplicação | Next.js com SSR, Proxy e Server Actions em um Worker OpenNext. Buffer usado para JPEG limitado e etiquetas SVG. A rota privada de foto transmite o corpo do R2 como stream. Imagens de cadastro dispensam processamento nativo em runtime. |
+| Backend | Autorização de sessão em src/lib/access.ts e cliente SSR em src/lib/supabase.ts. Chamadas HTTPS do Worker a Auth e PostgREST. Regras de custódia, concorrência e inventário permanecem em RPCs transacionais no PostgreSQL. Nenhuma conexão SQL por navegador ou por isolate. |
+| Persistência | Supabase Cloud em região próxima da operação. A consulta usa a sessão da pessoa. Supavisor em modo sessão ou conexão direta serve às poucas conexões de backup, migração e arquivamento. Bucket R2 Standard privado ligado por ambiente. |
+| Operação | Runners Linux hospedados para compilação, tarefas programadas e recuperação. Disco temporário existe apenas durante o job. Windows, Docker Desktop, caminhos C: e Mailpit pertencem ao laboratório. O contêiner PostgreSQL usado no runner fornece ferramentas compatíveis e um destino descartável para restauração. |
+
+O runtime lê configuração validada em src/lib/runtime.ts. A publicação verifica o projeto pelo hostname e pela referência, a origem HTTPS, a identidade do outro ambiente e o destino do cofre. Os scripts de laboratório restringem o endpoint Docker ao socket local e os testes HTTP usam loopback. Arquivos de recuperação de senha, fotos e sessões ficam fora do cache da PWA. Os detalhes da implantação e do rollback estão em DEPLOYMENT.md.
+
+**Compatibilidade.** O Proxy Node do Next 16 continua experimental no OpenNext. A suíte no workerd local exercita a renovação da sessão, o estoque, fotos e logout. Fixar o adaptador e testar cada upgrade no workerd e no domínio de staging. O caminho de contingência é executar o mesmo Next com Node Linux em hospedagem gerenciada independente e trocar o pequeno adaptador de leitura do R2 pela API S3 autenticada. A instalação prevista usa Workers. [Compatibilidade OpenNext](https://opennext.js.org/cloudflare)
+
+**Desempenho.** Os modos paginados do catálogo, histórico, fila e linhas de inventário retornam até 25 itens por lista. As listas de locais e de funcionários ativos são dimensionadas para uma loja. O cálculo dos indicadores e a pesquisa textual ainda percorrem o conjunto filtrado. Ao crescer, medir EXPLAIN (ANALYZE, BUFFERS) em réplica de homologação e considerar índice de busca ou projeção transacional dos totais. Evitar acumular fotos no heap do Worker. O tamanho de upload de cadastro é limitado a três JPEG de até 250 KB. Falhas do R2 deixam o JPEG confirmado no banco até o arquivamento completar.
+
+**Ensaio de carga.** npm run test:load cria e remove um banco isolado, valida primeiro as disputas de escrita e depois exercita oito clientes pgbench por vinte segundos sobre 2.500 peças e 10.000 eventos adicionais. A mistura contém 60% de listagem de estoque, 30% de movimentações e 10% de inventários. Esse ensaio mede o banco. Na homologação usar usuários sintéticos com funções distintas e aquecimento de cinco minutos. Rodar 30 minutos com 4, 8 e 16 funcionários, mesclando pesquisa, transferência entre vitrines, leitura de inventário e autorização. Medir p95 de leitura e escrita, bloqueios, erros, memórias e CPU e provocar perda de resposta após commit. Metas iniciais propostas são p95 abaixo de 2 s para leitura e 3 s para escrita, sem duplicidades ou divergência entre saldo e histórico. Repetir com dez vezes o acervo e registrar o ponto de saturação antes de liberar a loja.
 

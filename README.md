@@ -53,10 +53,14 @@ Playwright inicia sua própria instância do build em `127.0.0.1:3049` e usa o S
 
 ## Documentação
 
+O Git local conserva a fundação e o módulo patrimonial. A arquitetura prevista de nuvem usa Workers, Supabase Cloud e R2. Para repetir a validação operacional, execute `npm run test:load`, `npm run test:backup` e, após `npm run worker:build`, `npm run test:worker`. O último comando abre e encerra um Worker emulado na porta 3051 e testa a leitura de um objeto fictício. Os guias abaixo descrevem as configurações externas necessárias.
+
 - [Arquitetura, referências de mercado e compatibilidade](ARCHITECTURE.md)
 - [Entidades, integridade e retenção](DATABASE.md)
 - [Segurança, provisionamento e operação](SECURITY.md)
 - [Custos e dimensionamento](COSTS.md)
 - [Progresso e próximos passos](PROGRESS.md)
+- [Ambientes, homologação e publicação](DEPLOYMENT.md)
+- [Backups, restauração e continuidade](BACKUP_AND_RECOVERY.md)
 - [Regras permanentes do projeto](AGENTS.md)
 

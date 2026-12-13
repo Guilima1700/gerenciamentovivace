@@ -73,12 +73,14 @@ function Select({
 function Box({
   title,
   children,
+  open,
 }: {
   title: string;
   children: React.ReactNode;
+  open?: boolean;
 }) {
   return (
-    <details className="card">
+    <details className="card" open={open}>
       <summary>{title}</summary>
       {children}
     </details>
@@ -93,10 +95,15 @@ export async function StockPanel({
 }) {
   const { db, permissions, profile } = await authorized();
   const can = (p: string) => permissions.includes(p);
-  async function read<T>(section: string) {
+  async function read<T>(part: string) {
     const { data, error } = await db.rpc("stock_read", {
-      section,
-      filters: params,
+      section: part,
+      filters: {
+        ...params,
+        paginacao_v2: true,
+        incluir_modelos:
+          section === "estoque" && !params.peca && can("estoque.cadastrar"),
+      },
     });
     if (error) throw new Error("Consulta patrimonial indisponível.");
     return data as T;
@@ -108,10 +115,10 @@ export async function StockPanel({
       base.locations.find((l) => l.id === id)?.label || "—",
     person = (id: string) =>
       base.staff.find((s) => s.id === id)?.name || id || "—";
-  function pages(total: number) {
-    const n = Number(params.pagina) || 1;
+  function pages(total: number, field = "pagina") {
+    const n = Number(params[field]) || 1;
     const link = (p: number) =>
-      "?" + new URLSearchParams({ ...params, pagina: String(p) });
+      "?" + new URLSearchParams({ ...params, [field]: String(p) });
     return (
       <nav className="section-head">
         {n > 1 && <Link href={link(n - 1)}>Anterior</Link>}
@@ -148,7 +155,8 @@ export async function StockPanel({
     ));
   }
   if (params.peca && section === "estoque") {
-    const { piece, events, photos } = await read<{
+    const { piece, events, photos, total } = await read<{
+      total: number;
       piece: Piece;
       events: EventRow[];
       photos: string[];
@@ -216,7 +224,11 @@ export async function StockPanel({
               key={i}
               alt={"Fotografia " + (i + 1)}
               width="160"
-              src={"data:image/jpeg;base64," + p}
+              src={
+                p.startsWith("r2:")
+                  ? `/fotos/${piece.id}/${p.slice(3)}`
+                  : "data:image/jpeg;base64," + p
+              }
             />
           ))}
         </section>
@@ -255,6 +267,7 @@ export async function StockPanel({
         <section className="card">
           <h2>Histórico individual</h2>
           {history(events)}
+          {total > 25 && pages(total)}
         </section>
       </>
     );
@@ -319,7 +332,22 @@ export async function StockPanel({
                 </label>
               </Command>
             </Box>
-            <Box title="Entrada de unidade física">
+            <Box
+              title="Entrada de unidade física"
+              open={
+                params.modelo !== undefined ||
+                params.lista !== undefined ||
+                undefined
+              }
+            >
+              <form className="form-stack">
+                <label>
+                  Filtrar modelos por SKU ou nome
+                  <input name="modelo" defaultValue={params.modelo} />
+                </label>
+                <button className="secondary">Buscar modelo</button>
+              </form>
+              {base.modelsTotal > 25 && pages(base.modelsTotal, "lista")}
               <Command op="entrada" label="Registrar entrada">
                 <Select
                   name="produto"
@@ -467,7 +495,8 @@ export async function StockPanel({
         </Link>
         <section className="card">
           <h2>Aguardando autorização</h2>
-          {!data.pending.length && <p>Nenhum pedido pendente.</p>}
+          {!data.pending.length && <p>Nenhum pedido pendente nesta página.</p>}
+          {data.pendingTotal > 25 && pages(data.pendingTotal, "lista")}
           {data.pending.map((r) => (
             <article className="card" key={r.id}>
               <Link
@@ -520,7 +549,7 @@ export async function StockPanel({
     );
   }
   const data = await read<Counts>("inventario"),
-    inv = data.counts.find((c) => c.id === params.inventario);
+    inv = data.selected?.id ? data.selected : null;
   return (
     <>
       {can("inventario.contar") && (
@@ -543,6 +572,7 @@ export async function StockPanel({
       )}
       <section className="card">
         <h2>Inventários</h2>
+        {data.countTotal > 25 && pages(data.countTotal, "lista")}
         {data.counts.map((c) => (
           <p key={c.id}>
             <Link className="staff-link" href={"?inventario=" + c.id}>
@@ -555,6 +585,7 @@ export async function StockPanel({
       {inv && (
         <section className="card">
           <h2>{inv.label}</h2>
+          {data.total > 25 && pages(data.total)}
           {inv.status === "Aberto" && can("inventario.contar") && (
             <>
               <Command op="ler" label="Conferir peça">

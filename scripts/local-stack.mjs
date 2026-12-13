@@ -3,6 +3,7 @@ import { randomBytes, createHmac, createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
+import { localDocker } from "./local-docker.mjs";
 
 export const url = "http://127.0.0.1:56421";
 const secretsFile = ".local/stack.env";
@@ -10,7 +11,7 @@ const random = () => randomBytes(32).toString("hex");
 function compose(args, input) {
   const result = spawnSync(
     "docker",
-    ["compose", "--env-file", secretsFile, ...args],
+    ["compose", "-f", "compose.yaml", "-p", "vivace-fundacao", "--env-file", secretsFile, ...args],
     { input, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 },
   );
   if (result.status !== 0) {
@@ -40,6 +41,7 @@ function key(role, secret) {
   );
 }
 export async function startStack() {
+  localDocker();
   await mkdir(".local", { recursive: true });
   if (!existsSync(secretsFile)) {
     const jwt = random();

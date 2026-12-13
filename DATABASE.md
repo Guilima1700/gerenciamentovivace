@@ -44,3 +44,13 @@ Migrations são aplicadas por ordem do prefixo. O laboratório registra nome e S
 
 As próximas entidades operacionais incluem itens da ordem, origem e destino autorizados, clientes, comprovante de aceite, assinaturas, atribuição do entregador e aprovações. Vendas, fornecedores, financeiro, consignações, garantias e comissões exigirão migrations próprias na etapa comercial.
 
+## Armazenamento e consultas na nuvem
+
+A migration 20261213000100_cloud_media acrescenta private.catalog_media. Cada linha associa um SHA-256 a um produto ou a uma unidade. O cadastro confirma o JPEG no PostgreSQL com o restante da operação. Um runner técnico seleciona e bloqueia uma foto por transação com FOR UPDATE SKIP LOCKED. Ele envia o objeto a catalogo/<hash>.jpg, relê os bytes, verifica o hash e confirma a troca da representação no banco. Se o runner cair antes do commit, a imagem original permanece disponível e a repetição usa a mesma chave. Uma falha de leitura do objeto já arquivado produz erro de disponibilidade e deve acionar recuperação.
+
+stock_read fornece fotos locais e referências arquivadas na mesma consulta consistente. catalog_hashes verifica a permissão estoque.ler e a relação com a peça antes de autorizar a leitura. A chave de acesso S3 pertence ao job. O Worker usa binding privado. Nenhum funcionário pode executar next_catalog_photo ou confirm_catalog_photo. Índices atendem fotos por produto/peça, consultas cronológicas, solicitações pendentes, evidências ativas e bloqueios de retenção.
+
+A migration 20261213000200_bounded_reads adiciona leitura paginada sob um parâmetro de versão. O resultado da contagem cega inclui apenas o total de linhas que o usuário pode ver. Os seletores de modelo retornam id, SKU e nome e permitem buscar todo o catálogo. A assinatura anterior permanece disponível para rollback. Conservar as duas formas durante a janela de compatibilidade.
+
+O export lógico usa formatos nativos PostgreSQL e inclui os esquemas de identidade, dados, autorização e migrations. Uma migração para outro provedor exige repor os papéis, owners e grants apropriados e testar a compatibilidade das funções auth.uid(), auth.jwt(), sessões e fatores. Os objetos têm chaves e hashes independentes do fornecedor. O procedimento de recuperação está em BACKUP_AND_RECOVERY.md.
+

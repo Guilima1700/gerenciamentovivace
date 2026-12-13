@@ -1,8 +1,64 @@
 {
-  "name":"vivace-interno",
-  "main":".open-next/worker.js",
-  "compatibility_date":"2026-06-01",
-  "compatibility_flags":["nodejs_compat"],
-  "assets":{"directory":".open-next/assets","binding":"ASSETS"},
-  "r2_buckets":[{"binding":"EVIDENCIAS","bucket_name":"vivace-evidencias-privadas"}]
+  "name": "vivace-development",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "VIVACE_ENV": "development"
+  },
+  "r2_buckets": [
+    {
+      "binding": "EVIDENCIAS",
+      "bucket_name": "vivace-development-privado"
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "vivace-staging",
+      "vars": {
+        "VIVACE_ENV": "staging"
+      },
+      "assets": {
+        "directory": ".open-next/assets",
+        "binding": "ASSETS"
+      },
+      "r2_buckets": [
+        {
+          "binding": "EVIDENCIAS",
+          "bucket_name": "vivace-staging-privado"
+        }
+      ]
+    },
+    "production": {
+      "name": "vivace-production",
+      "vars": {
+        "VIVACE_ENV": "production"
+      },
+      "assets": {
+        "directory": ".open-next/assets",
+        "binding": "ASSETS"
+      },
+      "r2_buckets": [
+        {
+          "binding": "EVIDENCIAS",
+          "bucket_name": "vivace-production-privado"
+        }
+      ]
+    }
+  }
 }

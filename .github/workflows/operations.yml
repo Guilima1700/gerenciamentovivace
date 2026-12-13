@@ -1,0 +1,84 @@
+name: Continuidade operacional
+on:
+  schedule:
+    - cron: '17 3 * * *'
+    - cron: '23 * * * *'
+    - cron: '47 6 * * 0'
+  workflow_dispatch:
+    inputs:
+      task: { type: choice, required: true, options: [backup, catalogo, verificar] }
+permissions: { contents: read }
+jobs:
+  tarefas:
+    if: github.ref == 'refs/heads/main' && vars.CLOUD_JOBS_ENABLED == 'true'
+    strategy:
+      fail-fast: false
+      matrix: { target: [staging, production] }
+    concurrency: { group: 'operacao-${{ matrix.target }}', cancel-in-progress: false }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: 'operacoes-${{ matrix.target }}'
+    env:
+      VIVACE_ENV: ${{ matrix.target }}
+      APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+      OTHER_APP_ORIGIN: ${{ vars.OTHER_APP_ORIGIN }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      OTHER_PROJECT_REF: ${{ vars.OTHER_PROJECT_REF }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      PGHOST: ${{ vars.PGHOST }}
+      PGPORT: '5432'
+      PGDATABASE: postgres
+      PGSSLMODE: verify-full
+      MEDIA_ENDPOINT: ${{ vars.MEDIA_ENDPOINT }}
+      MEDIA_BUCKET: 'vivace-${{ matrix.target }}-privado'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar conexões verificadas
+        env:
+          ROOT_CERT: ${{ secrets.ROOT_CERT }}
+        run: |
+          printf '%s\n' "$ROOT_CERT" > "$RUNNER_TEMP/server.crt"
+          echo "PGSSLROOTCERT=$RUNNER_TEMP/server.crt" >> "$GITHUB_ENV"
+          sudo apt-get update -qq
+          sudo apt-get install -y restic python3-boto3 python3-psycopg2
+      - name: Arquivar fotos confirmadas
+        if: github.event.schedule == '23 * * * *' || inputs.task == 'catalogo'
+        env:
+          PGUSER: ${{ vars.ARCHIVE_USER }}
+          PGPASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.MEDIA_WRITE_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.MEDIA_WRITE_SECRET }}
+        run: node scripts/cloud/target.mjs && /usr/bin/python3 scripts/cloud/archive_catalog.py
+      - name: Backup cifrado
+        if: github.event.schedule == '17 3 * * *' || inputs.task == 'backup'
+        env:
+          PGUSER: ${{ vars.BACKUP_USER }}
+          PGPASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+          MEDIA_KEY: ${{ secrets.MEDIA_READ_KEY }}
+          MEDIA_SECRET: ${{ secrets.MEDIA_READ_SECRET }}
+          RESTIC_REPOSITORY: ${{ vars.RESTIC_REPOSITORY }}
+          RESTIC_PASSWORD: ${{ secrets.RESTIC_PASSWORD }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.VAULT_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.VAULT_SECRET }}
+          BACKUP_SUCCESS_URL: ${{ secrets.BACKUP_SUCCESS_URL }}
+        run: bash scripts/cloud/backup.sh
+      - name: Recuperar e verificar snapshot semanal
+        if: github.event.schedule == '47 6 * * 0' || inputs.task == 'verificar'
+        env:
+          PGHOST: ''
+          RESTIC_REPOSITORY: ${{ vars.RESTIC_REPOSITORY }}
+          RESTIC_PASSWORD: ${{ secrets.RESTIC_PASSWORD }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.VAULT_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.VAULT_SECRET }}
+        run: bash scripts/cloud/verify_snapshot.sh
+      - name: Aplicar retenção aprovada depois da restauração
+        if: success() && vars.BACKUP_RETENTION_APPROVED == 'true' && github.event.schedule == '47 6 * * 0'
+        env:
+          PGHOST: ''
+          RESTIC_REPOSITORY: ${{ vars.RESTIC_REPOSITORY }}
+          RESTIC_PASSWORD: ${{ secrets.RESTIC_PASSWORD }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.VAULT_RETENTION_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.VAULT_RETENTION_SECRET }}
+        run: |
+          node scripts/cloud/target.mjs
+          restic forget --host "vivace-$VIVACE_ENV" --tag "$VIVACE_ENV" --group-by host,tags --keep-within 30d --keep-last 2 --prune

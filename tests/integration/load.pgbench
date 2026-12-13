@@ -1,0 +1,12 @@
+\set n random(1,10)
+begin;
+set local role authenticated;
+set local "request.jwt.claims"='{"sub":"00000000-0000-4000-8000-000000000001","session_id":"00000000-0000-4000-8000-000000000003","aal":"aal2"}';
+\if :n <= 6
+select public.stock_read('estoque','{"pagina":2,"paginacao_v2":true}');
+\elif :n <= 9
+select public.stock_read('movimentacoes','{"pagina":1,"paginacao_v2":true}');
+\else
+select public.stock_read('inventario','{"paginacao_v2":true}');
+\endif
+commit;

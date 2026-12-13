@@ -20,4 +20,8 @@ Este repositório contém o sistema interno de uma única joalheria, produzido p
 - Leia README, ARCHITECTURE, DATABASE e SECURITY antes de alterar um fluxo sensível. Atualize essas referências e PROGRESS com mudanças implementadas, testes, decisões e pendências.
 - Execute lint, typecheck, Vitest, build e Playwright. Exercite caminhos negados, revogação, idempotência e concorrência nas operações críticas. Use apenas o laboratório local nos testes.
 - Contratação de serviços, publicação em produção e ações destrutivas com dados reais exigem autorização específica da proprietária.
+- Reserve Compose, Mailpit, seeds e contas de teste ao laboratório. Na nuvem use projetos Supabase, buckets privados, hosts e identidades distintos em homologação e produção. O Worker recebe apenas a chave publicável e a sessão individual.
+- Entregue o mesmo pacote homologado, gerado de um checkout limpo em Linux. Exija CI, revisão dos scripts de entrega e aprovação independente para promover o commit. Mantenha compatibilidade com a versão anterior durante a janela de rollback.
+- Para alterações em armazenamento, preserve a origem até verificar os bytes no destino. Exercite leitura negada, falha de transferência e restauração com conferência dos hashes. A retenção de fotos descritivas é diferente da retenção de evidências de ordens.
+- Registre no PROGRESS o ambiente efetivamente testado, métricas observadas, data do último exercício de recuperação e pendências externas. Consulte DEPLOYMENT e BACKUP_AND_RECOVERY antes de qualquer intervenção hospedada.
 

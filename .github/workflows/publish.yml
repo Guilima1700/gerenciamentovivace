@@ -1,0 +1,61 @@
+name: Entregar em ambiente protegido
+on:
+  workflow_call:
+    inputs:
+      target: { type: string, required: true }
+      staging_run: { type: string, required: false }
+permissions: { contents: read, actions: read }
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.19.0, cache: npm }
+      - run: npm ci
+      - name: Conferir identidade, homologação e revisão
+        if: inputs.target == 'production'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVER: ${{ vars.PRODUCTION_APPROVER }}
+          STAGING_RUN: ${{ inputs.staging_run }}
+        run: |
+          [[ "$STAGING_RUN" =~ ^[0-9]+$ && "$GITHUB_ACTOR" == "$APPROVER" && "$GITHUB_TRIGGERING_ACTOR" == "$APPROVER" ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGING_RUN" |
+            jq -e --arg sha "$GITHUB_SHA" --arg who "$APPROVER" '.path == ".github/workflows/release.yml" and .head_branch == "main" and .head_sha == $sha and .event == "workflow_dispatch" and .conclusion == "success" and .actor.login != $who and .triggering_actor.login != $who' >/dev/null
+      - if: inputs.target == 'staging'
+        run: npm run worker:build && tar -czf worker.tgz .open-next
+      - if: inputs.target == 'staging'
+        uses: actions/upload-artifact@v4
+        with: { name: worker-homologado, path: worker.tgz, retention-days: 7 }
+      - if: inputs.target == 'production'
+        uses: actions/download-artifact@v4
+        with:
+          name: worker-homologado
+          run-id: ${{ inputs.staging_run }}
+          github-token: ${{ github.token }}
+      - if: inputs.target == 'production'
+        run: tar -xzf worker.tgz
+      - name: Aplicar versão validada
+        env:
+          VIVACE_ENV: ${{ inputs.target }}
+          APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+          OTHER_APP_ORIGIN: ${{ vars.OTHER_APP_ORIGIN }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          OTHER_PROJECT_REF: ${{ vars.OTHER_PROJECT_REF }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PGHOST: ${{ vars.PGHOST }}
+          PGUSER: ${{ vars.PGUSER }}
+          PGPASSWORD: ${{ secrets.PGPASSWORD }}
+          PGPORT: '5432'
+          PGDATABASE: postgres
+          PGSSLMODE: verify-full
+          ROOT_CERT: ${{ secrets.ROOT_CERT }}
+        run: |
+          export PGSSLROOTCERT="$RUNNER_TEMP/server.crt"
+          printf '%s\n' "$ROOT_CERT" > "$PGSSLROOTCERT"
+          bash scripts/cloud/release.sh

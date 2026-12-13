@@ -75,6 +75,7 @@ export type EventRow = {
   order_ref: string;
 };
 export type Base = {
+  modelsTotal: number;
   locations: Location[];
   products: Product[];
   staff: { id: string; name: string }[];
@@ -86,11 +87,15 @@ export type StockData = {
   clients: number;
 };
 export type Moves = {
+  pendingTotal: number;
   rows: EventRow[];
   total: number;
   pending: { id: string; author: string; payload: Record<string, string> }[];
 };
 export type Counts = {
+  selected: Counts["counts"][number] | null;
+  countTotal: number;
+  total: number;
   counts: {
     id: string;
     label: string;

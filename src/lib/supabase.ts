@@ -1,17 +1,16 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { runtime } from "./runtime";
 
 export async function database() {
-  const url = process.env.SUPABASE_URL,
-    key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) throw new Error("Configure o Supabase local.");
+  const { url, key, secure } = runtime();
   const jar = await cookies();
   return createServerClient(url, key, {
     cookieOptions: {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.APP_ORIGIN?.startsWith("https://"),
+      secure,
     },
     cookies: {
       getAll: () => jar.getAll(),

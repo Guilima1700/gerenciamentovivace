@@ -17,6 +17,7 @@ const environment =
   "\nAPP_ORIGIN=http://127.0.0.1:3000\n";
 if (!existsSync(".env.local"))
   await writeFile(".env.local", environment, { flag: "wx", mode: 0o600 });
+await writeFile(".local/worker-test.env", "VIVACE_ENV=development\n" + environment, {mode:0o600});
 await mkdir(".local", { recursive: true });
 const path = ".local/contas.json";
 const records = existsSync(path)

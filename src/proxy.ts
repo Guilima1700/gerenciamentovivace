@@ -1,9 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
+import { runtime } from "./lib/runtime";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  const url = process.env.SUPABASE_URL,
-    key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const { url, key, secure } = runtime();
   if (
     url &&
     key &&
@@ -13,7 +13,7 @@ export async function proxy(request: NextRequest) {
       cookieOptions: {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.APP_ORIGIN?.startsWith("https://"),
+        secure,
       },
       cookies: {
         getAll: () => request.cookies.getAll(),
