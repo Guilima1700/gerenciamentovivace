@@ -1,0 +1,42 @@
+project_id = "vivace-interno"
+[api]
+enabled = true
+port = 56421
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 500
+[db]
+port = 56422
+shadow_port = 56420
+major_version = 17
+[studio]
+enabled = false
+[inbucket]
+enabled = true
+port = 56424
+[storage]
+enabled = false
+[realtime]
+enabled = false
+[analytics]
+enabled = false
+[edge_runtime]
+enabled = false
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+additional_redirect_urls = ["http://127.0.0.1:3000/auth/confirmar"]
+jwt_expiry = 900
+enable_signup = false
+enable_refresh_token_rotation = true
+minimum_password_length = 12
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+[auth.email.template.recovery]
+subject = "Vivace | Recuperação de acesso"
+content_path = "./supabase/templates/recovery.html"
+

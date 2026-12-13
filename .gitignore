@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+.env*
+!.env.example
+.local/
+.dev.vars*
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+supabase/.temp/
+supabase/.branches/
+

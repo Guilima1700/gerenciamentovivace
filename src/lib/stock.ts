@@ -1,0 +1,110 @@
+export const movements = [
+  "Venda",
+  "Reserva",
+  "Transferência",
+  "Troca",
+  "Devolução",
+  "Envio para manutenção",
+  "Retorno de manutenção",
+  "Envio por motoboy",
+  "Retorno de entrega",
+  "Consignação",
+  "Demonstração externa",
+  "Perda",
+  "Avaria",
+];
+export const states = [
+  "Disponível",
+  "Reservada",
+  "Vendida",
+  "Avariada",
+  "Perdida",
+  "Ausente",
+  "Em manutenção",
+  "Em entrega",
+  "Consignada",
+  "Em demonstração",
+];
+export const fields: Record<string, string> = {
+  descricao: "Descrição",
+  categoria: "Categoria",
+  subcategoria: "Subcategoria",
+  colecao: "Coleção",
+  marca: "Marca",
+  material: "Material",
+  quilates: "Teor ou quilates",
+  peso: "Peso (g)",
+  tamanho: "Tamanho",
+  pedras: "Pedras e características",
+  custo: "Custo (R$)",
+  preco: "Preço de venda (R$)",
+  fornecedor: "Fornecedor",
+  certificado: "Certificado",
+  garantia: "Garantia",
+};
+export type Location = { id: string; label: string; kind: string };
+export type Product = {
+  id: string;
+  sku: string;
+  name: string;
+  details: Record<string, string>;
+};
+export type Piece = Product & {
+  reference: string;
+  product: string;
+  owner_name: string | null;
+  entered: string;
+  state: string;
+  location_id: string;
+  sequence_no: number;
+  custodian_id: string;
+};
+export type EventRow = {
+  id: string;
+  piece_id: string;
+  reference: string;
+  movement: string;
+  state: string;
+  origin: string;
+  location_id: string;
+  reason: string;
+  actor_id: string;
+  approved_by: string;
+  custodian_id: string;
+  occurred_at: string;
+  order_ref: string;
+};
+export type Base = {
+  locations: Location[];
+  products: Product[];
+  staff: { id: string; name: string }[];
+};
+export type StockData = {
+  rows: Piece[];
+  total: number;
+  available: number;
+  clients: number;
+};
+export type Moves = {
+  rows: EventRow[];
+  total: number;
+  pending: { id: string; author: string; payload: Record<string, string> }[];
+};
+export type Counts = {
+  counts: {
+    id: string;
+    label: string;
+    blind: boolean;
+    status: string;
+    author: string;
+    closed_by: string | null;
+  }[];
+  lines: {
+    piece: string;
+    reference: string;
+    expected: string | null;
+    observed: string | null;
+    adjusted: boolean;
+    counter: string | null;
+  }[];
+};

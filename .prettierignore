@@ -1,0 +1,10 @@
+.next
+.open-next
+.wrangler
+.local
+node_modules
+test-results
+.env*
+next-env.d.ts
+package-lock.json
+

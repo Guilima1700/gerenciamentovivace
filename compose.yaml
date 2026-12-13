@@ -1,0 +1,70 @@
+name: vivace-fundacao
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:?}
+      REST_PASSWORD: ${REST_PASSWORD:?}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./infra/bootstrap.sql:/docker-entrypoint-initdb.d/001.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  auth:
+    image: public.ecr.aws/supabase/gotrue:v2.197.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://127.0.0.1:56421/auth/v1
+      GOTRUE_SITE_URL: http://127.0.0.1:3000
+      GOTRUE_URI_ALLOW_LIST: http://127.0.0.1:3000/auth/confirmar
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${AUTH_PASSWORD}@db/postgres?search_path=auth
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?}
+      GOTRUE_JWT_EXP: 900
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_PASSWORD_MIN_LENGTH: 12
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_ADMIN_EMAIL: acesso@vivace.example
+      GOTRUE_SMTP_SENDER_NAME: Vivace
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://api/modelos/recuperacao
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Recuperação de acesso Vivace
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 60
+  rest:
+    image: public.ecr.aws/supabase/postgrest:v16.5
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${REST_PASSWORD}@db/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+  mail:
+    image: public.ecr.aws/supabase/mailpit:v1.31.3
+    ports: ["127.0.0.1:56424:8025"]
+  api:
+    image: nginx:stable-alpine
+    depends_on: [auth, rest]
+    ports: ["127.0.0.1:56421:80"]
+    volumes:
+      - ./infra/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./supabase/templates/recovery.html:/templates/recovery.html:ro
+volumes:
+  db-data:

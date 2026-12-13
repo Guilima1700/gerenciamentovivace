@@ -1,0 +1,62 @@
+# Vivace · Gestão interna
+
+Fundação administrativa de uma joalheria, desenvolvida pela CrystalCode. A entrada exige uma conta individual. O painel apresenta equipe, acessos rápidos e eventos de auditoria segundo as permissões da pessoa conectada.
+
+## Executar localmente
+
+Use Node 22.19 ou superior na linha 22, npm e Docker com contêineres Linux. A primeira instalação precisa de internet para baixar pacotes e imagens.
+
+```sh
+npm ci
+npm run local:setup
+npm run dev -- --hostname 127.0.0.1
+```
+
+Abra [o portal](http://127.0.0.1:3000). O provisionamento cria oito contas fictícias com senhas aleatórias em `.local/contas.json`. Use a conta de gerente para uma visita inicial ao painel ou a de proprietária para configurar o autenticador. Consulte as credenciais apenas no computador.
+
+O script gera `.env.local` quando ausente. Se já existir, confira os campos de `.env.example`. As chaves do laboratório ficam em `.local/stack.env`. Preserve esse arquivo junto com o volume do banco. Uma nova execução reaproveita as contas, mantém as configurações e aplica as migrations pendentes.
+
+| Serviço | Acesso local |
+| --- | --- |
+| Portal | http://127.0.0.1:3000 |
+| API Supabase Auth e PostgREST | http://127.0.0.1:56421 |
+| Caixa postal de teste | http://127.0.0.1:56424 |
+| PostgreSQL | Rede interna do Compose, serviço `db` |
+
+Para parar os serviços preservando dados, use `npm run local:stop`. Para voltar, use `npm run local:setup`. O projeto Compose se chama `vivace-fundacao`. A caixa postal local permite testar “Esqueci minha senha”. O link é consumido após a confirmação da pessoa.
+
+## O que experimentar
+
+1. Entre como proprietária, leia o QR com seu autenticador e informe o código de seis dígitos.
+2. Em Configurações, altere o nome ou o fuso da joalheria. Confira o evento em Auditoria.
+3. Em Funcionários, abra uma conta operacional. Altere uma permissão individual ou restaure o valor herdado do perfil.
+4. Em Segurança, consulte as sessões da própria conta e encerre as demais. Faça o teste com dois perfis de navegador.
+5. Em Estoque, cadastre um local e um produto de catálogo. Registre uma entrada com código individual, origem, local e proprietário. Abra a peça para ver a etiqueta, as fotos e o histórico ou solicitar uma movimentação.
+6. Em Movimentações, um segundo usuário autorizado pode conferir a peça, o responsável, o destino e a justificativa antes de aprovar ou recusar uma saída controlada.
+7. Em Inventário, abra uma contagem geral ou filtre por categoria e local. Escolha o local observado antes de ler a etiqueta pela câmera, por leitor USB que emula teclado ou por digitação. Encerre a contagem para revisar as divergências. Cada ajuste exige aprovação independente.
+
+## Verificações
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run test:db
+npm run build
+npm run test:e2e
+npm run worker:build
+```
+
+Playwright inicia sua própria instância do build em `127.0.0.1:3049` e usa o Supabase local. No Windows, usa Chrome instalado. Em Linux, instale o Chromium do Playwright com `npx playwright install chromium`. Os testes criam contas temporárias e registram seu provisionamento na auditoria de desenvolvimento. Vitest executa as migrations em PostgreSQL embarcado com claims de teste.
+
+`npm run test:db` requer os serviços do Compose ativos. Cria um banco temporário no PostgreSQL do projeto, copia a definição do esquema Auth, aplica as migrations e usa identidades sintéticas. Duas conexões disputam escritas de empresa, permissões, transferência e venda. A suíte verifica os quinze movimentos patrimoniais, o bloqueio de venda simultânea, as aprovações e as divergências da contagem. O banco temporário é removido ao final.
+
+## Documentação
+
+- [Arquitetura, referências de mercado e compatibilidade](ARCHITECTURE.md)
+- [Entidades, integridade e retenção](DATABASE.md)
+- [Segurança, provisionamento e operação](SECURITY.md)
+- [Custos e dimensionamento](COSTS.md)
+- [Progresso e próximos passos](PROGRESS.md)
+- [Regras permanentes do projeto](AGENTS.md)
+

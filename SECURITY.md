@@ -1,0 +1,30 @@
+# Segurança e operação
+
+## Entrada e sessões
+
+O cadastro público está desativado. O Auth aceita e-mail e senha para identidades provisionadas. Proprietária e administrador precisam concluir TOTP para acessar dados funcionais. Antes do segundo fator, a conta pode ler o próprio perfil mínimo para concluir o vínculo. Tokens com AAL1 não autorizam dados administrativos. [Supabase MFA](https://supabase.com/docs/guides/auth/auth-mfa/totp)
+
+O servidor usa `getUser()`, cookies HTTP-only, SameSite Lax e cookies Secure quando `APP_ORIGIN` usa HTTPS. O proxy renova os cookies durante a navegação. O banco verifica a existência da sessão em `auth.sessions`, além da identidade e da expiração da sessão. Sair desta conta ou encerrar outras sessões retira acesso aos dados mesmo enquanto um JWT emitido ainda teria validade. [Sessões do Supabase](https://supabase.com/docs/guides/auth/sessions)
+
+A recuperação envia uma resposta neutra e um link de uso único. A leitura inicial do link abre uma confirmação. A ação do formulário consome o token, verifica a identidade e permite definir nova senha. Para uma conta com fator já verificado, a troca passa pelo desafio TOTP. Ao concluir, as sessões são encerradas globalmente. O laboratório usa Mailpit. [Recuperação de senha](https://supabase.com/docs/guides/auth/passwords)
+
+## Administração
+
+- Para uma conta real futura, um operador confiável deve provisionar a identidade no Supabase Auth e criar seu perfil no banco com o mesmo UUID. A interface de funcionários administra exceções de acesso. O cadastro público não faz parte desse processo.
+- Para desligamento, desative `public.profiles.active` por um canal administrativo confiável e revogue as sessões no Auth. A checagem de perfil ativo protege o banco imediatamente. Mudanças de perfil são auditadas.
+- A perda do autenticador exige verificação da identidade pela proprietária, registro da ocorrência, revogação de sessões e redefinição do fator por operador autorizado no Auth. O próximo acesso administrativo exige novo vínculo.
+- As ações críticas são funções transacionais com autorização explícita. As tabelas expostas têm RLS e grants restritos. Criação de perfil e mudanças de permissão geram eventos. Supabase Auth mantém o próprio log técnico de autenticação.
+- A trilha da aplicação rejeita atualização e exclusão. Administradores do próprio PostgreSQL são uma fronteira de confiança. Cópias externas protegidas e testes de restauração integram a preparação para produção.
+
+## Isolamento e fotografias
+
+Os módulos patrimoniais usam cinco permissões de consulta, cadastro, movimentação, contagem e aprovação. Gerência e administração recebem as cinco por padrão. Estoquista pode cadastrar, movimentar e contar. Vendedor pode consultar e movimentar. A gestão existente de exceções por pessoa também se aplica a essas ações. Troca, perda, motoboy, consignação e demonstração externa exigem outra pessoa autorizada. Para motoboy, o banco exige responsável ativo com esse perfil e destino externo previamente cadastrado. Mudanças nas instruções requerem outro pedido. As divergências de contagem exigem aprovação individual, com verificação dos responsáveis pela abertura, leitura e encerramento.
+
+Fotos de catálogo e de características individuais são acessíveis pela consulta patrimonial autenticada. O limite de três JPEG por cadastro contém o tamanho das respostas. Essas fotos descritivas têm finalidade distinta das evidências fotográficas de conclusão de ordens sujeitas à retenção de cinco meses.
+
+A API local e o Mailpit são acessados via loopback. O banco está na rede privada do Compose. Os segredos exclusivos da instalação ficam em arquivos ignorados pelo controle de versão. Restrinja acesso ao perfil do Windows e aos usuários com controle do Docker. A aplicação recebe a chave pública e a sessão da pessoa. Apenas o provisionador e a suíte E2E local usam a chave administrativa.
+
+O acesso a fotos no R2 deverá passar por autorização para a ordem, URLs temporárias, validação de tipo e tamanho e verificação de integridade. O binding existente reserva o armazenamento privado. O agente de expurgo deve respeitar todos os bloqueios, registrar as tentativas e tratar falhas parciais sem apagar a trilha SQL. [R2 e acesso público](https://developers.cloudflare.com/r2/buckets/public-buckets/)
+
+Antes de usar dados reais, homologar HTTPS, entrega de e-mail, backups e restauração, chaves por ambiente, revogação e limites de uso. Validar com a proprietária os critérios de aceite do cliente, alteração de destino e encerramento de reclamações.
+
