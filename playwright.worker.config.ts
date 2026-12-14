@@ -1,9 +1,11 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
-  testDir: "tests/worker",
+  testDir: "tests",
+  testMatch: ["**/worker/*.spec.mjs", "**/e2e/service.spec.ts"],
   workers: 1,
   timeout: 90000,
   use: {
+    baseURL: "http://127.0.0.1:3051",
     channel: process.platform === "win32" ? "chrome" : undefined,
     trace: "off",
     screenshot: "off",

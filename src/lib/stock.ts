@@ -50,6 +50,7 @@ export type Product = {
   details: Record<string, string>;
 };
 export type Piece = Product & {
+  service_order?: string | null;
   reference: string;
   product: string;
   owner_name: string | null;

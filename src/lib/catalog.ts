@@ -22,7 +22,7 @@ export const groups = [
       ["estoque", "Estoque", "estoque.ler"],
       ["movimentacoes", "Movimentações", "estoque.ler"],
       ["inventario", "Inventário", "inventario.contar"],
-      ["manutencoes", "Manutenções"],
+      ["manutencoes", "Manutenções", "os.ler"],
       ["entregas", "Entregas"],
       ["ourives", "Ourives"],
     ],

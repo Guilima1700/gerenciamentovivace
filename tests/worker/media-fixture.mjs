@@ -27,7 +27,7 @@ export function prepareMedia() {
   insert into private.products(id,sku,name,details) values('${id}','WORKER-${id}','Foto fictícia','{}');
   insert into private.pieces(id,reference,product) values('${id}','WORKER-${id}','${id}');
   insert into private.custody_events(piece_id,sequence_no,location_id,custodian_id,state,reason,actor_id,request_id)
-   select '${id}',1,(select id from private.locations limit 1),id,'Disponível','Validação de foto',id,gen_random_uuid() from public.profiles where role='gerente' limit 1;
+   select '${id}',1,(select id from private.locations where kind<>'Externo' limit 1),id,'Disponível','Validação de foto',id,gen_random_uuid() from public.profiles where role='gerente' limit 1;
   insert into private.product_photos(id,product,jpeg) values('${id}','${id}','${bytes.toString("base64")}');
   select private.confirm_catalog_photo('produto','${id}','${hash}');
   commit;`;

@@ -35,7 +35,7 @@ O navegador envia formulários às Server Actions do Next.js. As ações validam
 
 ## Limite desta entrega
 
-Configurações, autorização individual, auditoria, sessões, estoque, movimentações e inventário operam com o banco local. As telas patrimoniais consultam `stock_read` e as Server Actions enviam comandos transacionais a `stock_command`. O servidor gera etiquetas com bwip-js. A câmera usa ZXing no navegador, com autorização do dispositivo e encerramento da captura após leitura. A referência do pedido externo, o destinatário, o local e o responsável ficam vinculados à solicitação aprovada. A ordem de manutenção completa, o aceite do cliente e o expurgo físico de evidências continuam no escopo dos módulos seguintes.
+Configurações, autorização individual, auditoria, sessões, estoque, movimentações e inventário operam com o banco local. As telas patrimoniais consultam `stock_read` e as Server Actions enviam comandos transacionais a `stock_command`. O servidor gera etiquetas com bwip-js. A câmera usa ZXing no navegador, com autorização do dispositivo e encerramento da captura após leitura. A referência do pedido externo, o destinatário, o local e o responsável ficam vinculados à solicitação aprovada. A etapa 03 integrou a ordem de manutenção, a assinatura de retirada e o expurgo ao mesmo histórico patrimonial. A entrega logística por motoboy continua em módulo próprio.
 
 ## Revisão operacional de 13 de dezembro de 2026
 
@@ -55,3 +55,11 @@ O runtime lê configuração validada em src/lib/runtime.ts. A publicação veri
 
 **Ensaio de carga.** npm run test:load cria e remove um banco isolado, valida primeiro as disputas de escrita e depois exercita oito clientes pgbench por vinte segundos sobre 2.500 peças e 10.000 eventos adicionais. A mistura contém 60% de listagem de estoque, 30% de movimentações e 10% de inventários. Esse ensaio mede o banco. Na homologação usar usuários sintéticos com funções distintas e aquecimento de cinco minutos. Rodar 30 minutos com 4, 8 e 16 funcionários, mesclando pesquisa, transferência entre vitrines, leitura de inventário e autorização. Medir p95 de leitura e escrita, bloqueios, erros, memórias e CPU e provocar perda de resposta após commit. Metas iniciais propostas são p95 abaixo de 2 s para leitura e 3 s para escrita, sem duplicidades ou divergência entre saldo e histórico. Repetir com dez vezes o acervo e registrar o ponto de saturação antes de liberar a loja.
 
+
+## Ordens de serviço e evidências
+
+A tela Manutenções usa o mesmo módulo de identidade e autorização do painel. A rota POST /api/ordens verifica a origem, a sessão, o formato e o tamanho do pedido. A RPC service_command decide a permissão, verifica a versão e confirma a ordem, o evento e o recibo idempotente em uma transação. A identificação OS-número-ordinal acompanha a unidade de propriedade do cliente no histórico patrimonial. As peças de uma ordem transitam juntas. O envio ao ourives registra uma solicitação. A mudança de custódia ocorre no aceite autenticado do destinatário.
+
+A câmera e o seletor de arquivos alimentam o mesmo fluxo. O navegador reamostra a imagem a até 4.096 pixels no maior lado, cria miniatura de até 320 pixels e tenta WebP com alternativa JPEG. O servidor limita os bytes e o banco verifica o quadro, as dimensões e o hash. O arquivo operacional preservado é essa versão processada. Para gravações, pedras e riscos pequenos, registrar também fotos aproximadas e conferir a ampliação antes do aceite.
+
+No laboratório, os bytes ficam em PostgreSQL privado. Na nuvem, o arquivador copia cada objeto ao bucket R2, lê os bytes de volta e confirma o SHA-256 antes de liberar a cópia transacional. O Worker fornece as imagens de ambas as origens pelo mesmo endpoint autenticado. Os PDFs de entrada e de retirada são gerados com pdf-lib a partir de snapshots imutáveis. O QR aponta para a consulta interna da ordem. A geração dispensa disco local, navegador headless e serviços externos.

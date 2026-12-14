@@ -4,7 +4,7 @@
 
 | Ambiente | Aplicação | Identidade e dados | Fotografias | E-mail e automação |
 | --- | --- | --- | --- | --- |
-| Development | Next local ou Wrangler local | Compose vivace-fundacao, PostgreSQL 17, GoTrue e PostgREST | JPEG transacional e R2 emulado pelo Wrangler | Mailpit, scripts locais, oito contas fictícias |
+| Development | Next local ou Wrangler local | Compose vivace-fundacao, PostgreSQL 17, GoTrue e PostgREST | JPEG de catálogo, evidências JPEG/WebP e R2 emulado pelo Wrangler | Mailpit, scripts locais, oito contas fictícias |
 | Staging | vivace-staging em subdomínio de homologação | Projeto Supabase Cloud exclusivo, região próxima à loja e dados sintéticos | Bucket privado vivace-staging-privado | SMTP de teste e environment operacoes-staging |
 | Production | vivace-production no domínio da empresa com HTTPS | Outro projeto Supabase Cloud, contas individuais reais | Bucket privado vivace-production-privado | SMTP transacional da empresa e environment operacoes-production |
 
@@ -41,3 +41,11 @@ A PWA usa a rede para dados patrimoniais. Em queda de internet, manter o item so
 ## Manutenção
 
 Revisar semanalmente alertas de dependências, mensalmente imagens, calendário de suporte de Node e PostgreSQL, consumo e orçamento. O lockfile fixa a resolução npm. O Dependabot propõe mudanças sujeitas a CI e homologação. Tratar atualizações de major, de compatibility_date e de OpenNext como entregas próprias, com teste no workerd e navegador. Para atualizar PostgreSQL, ensaiar a restauração e testar as assinaturas do Auth em uma cópia isolada antes de agendar a troca. Portabilidade da aplicação depende dos adaptadores SSR/Auth e R2. O domínio patrimonial e a trilha transacional estão em SQL PostgreSQL.
+
+## Jobs das ordens de serviço
+
+O workflow de operações roda o arquivamento de catálogo e de OS a cada hora. O job diário de expurgo está agendado para 05h37 UTC (02h37 em São Paulo). Ambos usam o environment próprio, TLS verificado e bucket do ambiente. O registro de uma foto continua disponível no banco se o arquivador estiver temporariamente indisponível.
+
+Conceder ao ARCHIVE_USER existente USAGE no esquema private e EXECUTE em private.next_service_archive() e private.confirm_service_archive(uuid,text). Provisionar um PURGE_USER distinto com CONNECT, USAGE em private e EXECUTE em private.next_service_purge(), private.stage_service_purge(uuid,bytea), private.lock_service_delete(uuid) e private.confirm_service_purge(uuid). Configurar PURGE_PASSWORD, MEDIA_PURGE_KEY e MEDIA_PURGE_SECRET no ambiente de operações. A credencial de objetos do expurgo precisa ler, verificar e excluir no bucket do ambiente. Nunca entregá-la ao Worker ou ao navegador.
+
+Em staging, exercitar foto e miniatura, indisponibilidade do destino, cópia divergente, abertura de bloqueio e repetição após interrupção. Conferir a ausência do objeto no bucket e o recibo no banco. Alerta de falha, lote saturado ou atraso superior a uma execução deve gerar conferência da fila e repetição do job no mesmo ambiente. Preservar os IDs e hashes registrados pela auditoria. Habilitar a nuvem apenas após homologação e aprovação da política pela empresa.

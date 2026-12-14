@@ -232,7 +232,8 @@ export async function StockPanel({
             />
           ))}
         </section>
-        {can("estoque.mover") && (
+        {piece.service_order && can("os.ler") && <Link className="staff-link" href={"/painel/manutencoes?ordem="+piece.service_order}>Consultar ordem de serviço</Link>}
+        {!piece.service_order && can("estoque.mover") && (
           <Box title="Registrar movimentação">
             <Command op="mover" label="Registrar ou solicitar autorização">
               <Hidden name="peca" value={piece.id} />

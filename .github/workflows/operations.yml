@@ -2,11 +2,12 @@ name: Continuidade operacional
 on:
   schedule:
     - cron: '17 3 * * *'
+    - cron: '37 5 * * *'
     - cron: '23 * * * *'
     - cron: '47 6 * * 0'
   workflow_dispatch:
     inputs:
-      task: { type: choice, required: true, options: [backup, catalogo, verificar] }
+      task: { type: choice, required: true, options: [backup, catalogo, verificar, expurgar] }
 permissions: { contents: read }
 jobs:
   tarefas:
@@ -48,7 +49,18 @@ jobs:
           PGPASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
           AWS_ACCESS_KEY_ID: ${{ secrets.MEDIA_WRITE_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.MEDIA_WRITE_SECRET }}
-        run: node scripts/cloud/target.mjs && /usr/bin/python3 scripts/cloud/archive_catalog.py
+        run: |
+          node scripts/cloud/target.mjs
+          /usr/bin/python3 scripts/cloud/archive_catalog.py
+          /usr/bin/python3 scripts/cloud/service_media.py arquivar
+      - name: Expurgar evidências elegíveis
+        if: github.event.schedule == '37 5 * * *' || inputs.task == 'expurgar'
+        env:
+          PGUSER: ${{ vars.PURGE_USER }}
+          PGPASSWORD: ${{ secrets.PURGE_PASSWORD }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.MEDIA_PURGE_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.MEDIA_PURGE_SECRET }}
+        run: node scripts/cloud/target.mjs && /usr/bin/python3 scripts/cloud/service_media.py expurgar
       - name: Backup cifrado
         if: github.event.schedule == '17 3 * * *' || inputs.task == 'backup'
         env:

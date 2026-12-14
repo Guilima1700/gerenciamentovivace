@@ -5,6 +5,7 @@ import { authorized } from "@/lib/access";
 import { catalog, roleNames,canOpenModule } from "@/lib/catalog";
 import { Dashboard, eventName, formatDate } from "@/components/dashboard";
 import { StockPanel } from "@/components/stock-panel";
+import { ServicePanel } from "@/components/service/panel";
 import { CompanyForm } from "@/components/company-form";
 import { ActionButton } from "@/components/forms";
 import { endOthers } from "@/app/acesso/actions";
@@ -29,6 +30,9 @@ export default async function Module({
     if(params.inventario && !/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(params.inventario)) notFound();
     params.pagina=String(Math.min(1000000,Math.max(1,parseInt(params.pagina)||1)));
     content=<StockPanel section={slug} params={params}/>;
+  } else if (slug === "manutencoes") {
+    const params=Object.fromEntries(Object.entries(await searchParams).filter((pair):pair is [string,string]=>typeof pair[1]==="string"));
+    content=<ServicePanel params={params}/>;
   } else if (slug === "dashboard") {
     content = <Dashboard />;
   } else if (slug === "configuracoes") {

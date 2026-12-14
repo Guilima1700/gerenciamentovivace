@@ -53,6 +53,17 @@ try {
     (select relrowsecurity from pg_class where oid='public.profiles'::regclass) and
     not has_table_privilege('authenticated','private.custody_events','INSERT') and
     not has_function_privilege('authenticated','private.next_catalog_photo()','EXECUTE') and
+    not has_function_privilege('authenticated','private.confirm_service_purge(uuid)','EXECUTE') and
+    not exists (
+      select from private.service_files f join private.evidence e using(id)
+      where (f.payload is not null and encode(sha256(f.payload),'hex')<>e.sha256)
+         or (e.purged_at is not null and f.payload is not null)
+         or (e.purged_at is null and f.payload is null and f.archived_at is null)
+    ) and
+    not exists (
+      select from private.service_orders o where o.delivered_at is not null
+      and not exists (select from private.service_receipts r where r.order_id=o.id and r.kind='retirada')
+    ) and
     (select count(*)=0 from public.catalog_hashes(gen_random_uuid()))`,
   ]);
   if (result.trim() !== "t")

@@ -24,7 +24,7 @@ select pg_temp.race(format('select public.stock_command(%L,%L,%L)','mover',:'sal
 do $$begin
  if (select count(*) from private.custody_events where movement='Venda')<>1 or (select count(*) from private.custody_events where movement='Transferência')<>1 then raise exception 'Evento duplicado';end if;
  begin
- perform public.stock_command('mover',jsonb_build_object('tipo','Venda','peca',(select id from private.pieces where reference='TEST01'),'versao',3,'destino',(select id from private.locations limit 1),'responsavel',auth.uid(),'motivo','Nova venda'),gen_random_uuid());
+ perform public.stock_command('mover',jsonb_build_object('tipo','Venda','peca',(select id from private.pieces where reference='TEST01'),'versao',3,'destino',(select id from private.locations where kind<>'Externo' limit 1),'responsavel',auth.uid(),'motivo','Nova venda'),gen_random_uuid());
  raise exception 'Venda sem saldo aceita';
  exception when raise_exception then if sqlerrm not like 'Movimentação incompatível%' then raise;end if;end;
  perform set_config('request.jwt.claims','{}',true);

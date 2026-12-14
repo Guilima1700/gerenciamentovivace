@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
-  logging: { incomingRequests: { ignore: [/^\/auth\/confirmar/] } },
+  logging: { incomingRequests: { ignore: [/^\/auth\/confirmar/, /^\/api\/evidencias\//, /^\/painel\/manutencoes/] } },
   async headers() {
     return [
       {

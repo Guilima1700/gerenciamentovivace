@@ -21,6 +21,11 @@ sql < "$dir/config/restore-roles.sql"
 sql < "$dir/config/restore-extensions.sql"
 docker exec -i "$container" pg_restore -U postgres --no-owner --exit-on-error --single-transaction -d postgres < "$dir/database.dump"
 sql < scripts/cloud/check_restore.sql
-sql -c "select 'catalogo/'||sha256||'.jpg',sha256 from private.catalog_media union select object_key,sha256 from private.evidence where purged_at is null" -F $'\t' > "$dir/objects.tsv"
+evidence="select object_key,sha256 from private.evidence where purged_at is null"
+if [[ "$(sql -c "select to_regclass('private.service_files') is not null")" == t ]]; then
+  sql -c "do \$\$ begin if exists(select 1 from private.service_files f join private.evidence e using(id) where (f.payload is not null and encode(sha256(f.payload),'hex')<>e.sha256) or (e.purged_at is not null and f.payload is not null) or (e.purged_at is null and f.payload is null and f.archived_at is null)) then raise exception 'Evidência restaurada inconsistente'; end if; end \$\$"
+  evidence="select e.object_key,e.sha256 from private.evidence e left join private.service_files f using(id) where e.purged_at is null and f.payload is null"
+fi
+sql -c "select 'catalogo/'||sha256||'.jpg',sha256 from private.catalog_media union $evidence" -F $'\t' > "$dir/objects.tsv"
 python3 scripts/cloud/check_objects.py "$dir"
 echo '{"event":"snapshot_restored_and_verified"}'

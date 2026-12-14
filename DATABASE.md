@@ -36,13 +36,13 @@ A suíte `test:db` observa o bloqueio entre dois processos do PostgreSQL com `pg
 
 O número de sequência é único por peça. A RPC bloqueia a unidade e compara a versão esperada antes de gerar o próximo evento. O trigger valida a continuidade. Perfis da aplicação gravam por RPC e consultam pelo ponto de leitura autorizado.
 
-O cálculo de cinco meses usa meses de calendário em UTC e `completed_at`. Operações abertas, fotos já expurgadas e operações com qualquer bloqueio vigente ficam fora da fila. O futuro processo de expurgo deverá coordenar a abertura de bloqueios com a reserva da operação, confirmar a remoção no R2 e então registrar o recibo. Uma regra de expiração geral no bucket perderia a informação dos bloqueios.
+O cálculo de cinco meses usa meses de calendário em UTC e `completed_at`. Operações abertas, fotos já expurgadas e operações com qualquer bloqueio vigente ficam fora da fila. O expurgo de OS serializa a abertura de bloqueios e a decisão de exclusão na linha da ordem. A rotina verifica a remoção no R2 antes de confirmar o recibo. Uma regra de expiração geral no bucket perderia a informação dos bloqueios.
 
 ## Evolução
 
 Migrations são aplicadas por ordem do prefixo. O laboratório registra nome e SHA-256 de cada arquivo, serializa a execução com advisory lock e confirma cada migration em sua própria transação. `supabase/seed.sql` contém uma localização fictícia. O provisionador cria contas através da API administrativa do Auth e insere os perfis correspondentes. As senhas são geradas localmente.
 
-As próximas entidades operacionais incluem itens da ordem, origem e destino autorizados, clientes, comprovante de aceite, assinaturas, atribuição do entregador e aprovações. Vendas, fornecedores, financeiro, consignações, garantias e comissões exigirão migrations próprias na etapa comercial.
+A etapa 03 implementou itens de OS, transferência de custódia, autorizações de retirada, assinatura e comprovantes. O cadastro unificado de clientes e a atribuição logística do entregador pertencem a etapas posteriores. Vendas, fornecedores, financeiro, consignações, garantias e comissões exigirão migrations próprias na etapa comercial.
 
 ## Armazenamento e consultas na nuvem
 
@@ -54,3 +54,16 @@ A migration 20261213000200_bounded_reads adiciona leitura paginada sob um parâm
 
 O export lógico usa formatos nativos PostgreSQL e inclui os esquemas de identidade, dados, autorização e migrations. Uma migração para outro provedor exige repor os papéis, owners e grants apropriados e testar a compatibilidade das funções auth.uid(), auth.jwt(), sessões e fatores. Os objetos têm chaves e hashes independentes do fornecedor. O procedimento de recuperação está em BACKUP_AND_RECOVERY.md.
 
+
+## Ordens de serviço
+
+| Registro privado | Responsabilidade |
+| --- | --- |
+| service_orders e operations | Número único, cliente, prazo, orçamento, sinal, custodiante, destino pendente, versão e instante de conclusão definitiva. |
+| service_items e custody_events | Identificação individual, descrição, estado e pesos de entrada e saída. Cada mudança de custódia gera um evento por unidade. |
+| service_events e service_requests | Linha do tempo com autores, origem, destino e justificativa. Repetições da mesma requisição e conteúdo recebem o mesmo resultado. |
+| service_receipts e service_waivers | Snapshot imutável do comprovante e escopo das dispensas aprovadas, com autor distinto do custodiante. |
+| evidence e service_files | Uma identidade e hash por representação. Foto e miniatura compartilham um grupo e pertencem à peça e à fase da ordem. |
+| retention_holds | Reclamação, investigação, contestação ou retenção excepcional. O desbloqueio exige ação autorizada e motivo. |
+
+O cancelamento de um serviço já recebido mantém a custódia aberta até a retirada. A reabertura por contestação suspende a conclusão. A resolução de uma contestação sobre ordem anteriormente concluída inicia novo prazo a partir da conclusão definitiva. Os comprovantes e a trilha textual continuam disponíveis após a remoção dos bytes. Para provisionamento, verificar a extensão pgcrypto no esquema extensions.

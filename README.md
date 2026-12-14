@@ -35,6 +35,14 @@ Para parar os serviços preservando dados, use `npm run local:stop`. Para voltar
 6. Em Movimentações, um segundo usuário autorizado pode conferir a peça, o responsável, o destino e a justificativa antes de aprovar ou recusar uma saída controlada.
 7. Em Inventário, abra uma contagem geral ou filtre por categoria e local. Escolha o local observado antes de ler a etiqueta pela câmera, por leitor USB que emula teclado ou por digitação. Encerre a contagem para revisar as divergências. Cada ajuste exige aprovação independente.
 
+## Ordens de serviço
+
+Em **Manutenções**, escolha **Nova ordem**, informe o cliente, a identificação para retirada, o local e as características individuais das peças. Registre um terceiro autorizado no cadastro quando aplicável. O sistema numera a OS no servidor. No cadastro aberto, fotografe cada peça, confira a galeria e confirme o recebimento para liberar o primeiro PDF.
+
+O custodiante registra a avaliação, o orçamento e a aprovação do cliente. Para enviar ao ourives, selecione o destinatário e o local. O destinatário entra com sua conta para aceitar a transferência. No retorno, quem recebe na loja também confirma a posse. A lista de peças com ourives identifica cada unidade pelo número da ordem e seu ordinal.
+
+Na retirada, registre as fotografias finais e as condições de cada peça, confira identificação, peso e pagamento quando aplicáveis e colha a assinatura na tela. O PDF de retirada pode ser impresso ou baixado. Seu QR abre a ordem sob autenticação. Para uma reclamação, use os controles de contestação ou retenção da própria ordem. As rotinas de nuvem e suas credenciais estão documentadas em DEPLOYMENT.md.
+
 ## Verificações
 
 ```sh
