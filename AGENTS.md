@@ -10,6 +10,7 @@ Este repositório contém o sistema interno de uma única joalheria, produzido p
 - Qualifique nomes em funções `SECURITY DEFINER`, fixe o `search_path` e revogue execução pública. Use o cliente da própria sessão no aplicativo. Reserve as credenciais administrativas para provisionamento confiável.
 - Vincule entrada, saída e transferência a peça, origem, destino, situação, responsável, autor e instante. Grave estado e histórico em uma transação, valide a versão esperada e reconheça repetições por chave idempotente. Atribua a sequência no servidor.
 - Para entregas, use destino previamente autorizado, vinculado à ordem e ao destinatário. A alteração posterior exige justificativa, aprovação independente e nova trilha. Atribuir um motoboy nunca autoriza um endereço.
+- Mantenha os segredos de confirmação de entrega fora do painel da equipe. O aceite identifica as peças de uma tentativa específica. Cancelamentos e ocorrências preservam a custódia até o retorno fisicamente conferido ou a decisão de perda registrada.
 - Na devolução de manutenção, vincule ordem, peça, fotos de entrada e saída, recebedor identificado e comprovante de aceite. A foto isolada não comprova a identidade do recebedor.
 - Conte cinco meses calendários a partir da conclusão. Reclamações ou investigações abertas suspendem o expurgo. Preserve histórico e recibos depois da eliminação autorizada dos objetos.
 

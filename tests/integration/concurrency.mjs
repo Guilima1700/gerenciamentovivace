@@ -52,6 +52,7 @@ try {
     "media",
     "pagination",
     "service",
+    "delivery",
   ];
   sql(
     suites
@@ -59,7 +60,7 @@ try {
       .join("\n"),
   );
   console.log(
-    "PostgreSQL validado: oito disputas concorrentes, quinze movimentos, inventário e ciclo da ordem de serviço.",
+    "PostgreSQL validado: dez disputas concorrentes, quinze movimentos patrimoniais e ciclos de manutenção e entrega.",
   );
   if (process.argv.includes("--load")) {
     sql(readFileSync("tests/integration/load-fixture.sql", "utf8"));

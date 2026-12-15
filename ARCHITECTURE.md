@@ -1,5 +1,11 @@
 # Arquitetura da fundação
 
+## Logística e confirmação independente
+
+A etapa 04 integra Entregas às vendas já representadas pelos eventos patrimoniais. A solicitação reserva as unidades vendidas na loja. A aprovação vincula destinatário, endereço, contato, valor, situação do pagamento e entregador à operação. O aceite autenticado do motoboy transfere a responsabilidade, a conferência na loja registra a saída física e o aceite do cliente transfere apenas as peças selecionadas. O histórico identifica o recebedor externo sem atribuir a ele uma conta de funcionário.
+
+O painel usa a sessão individual para chamar as RPCs de comando, consulta, filas e comprovantes. Os comprovantes têm um identificador de evento estável. O navegador do destinatário acessa uma rota separada e apresenta um segredo de uso único. O remetente SMTP possui uma identidade de banco exclusiva. A aplicação da equipe não recebe credenciais SMTP nem o segredo do cliente. Fotografias de embalagem e entrega seguem o mesmo circuito privado de arquivamento e expurgo que as evidências de manutenção.
+
 O navegador envia formulários às Server Actions do Next.js. As ações validam os dados com Zod, consultam o perfil e usam a sessão individual para chamar o Supabase. O PostgreSQL decide quais linhas podem ser lidas e quais transições são permitidas. A chave administrativa permanece no processo local de provisionamento.
 
 ## Organização

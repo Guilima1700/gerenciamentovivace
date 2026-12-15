@@ -1,5 +1,9 @@
 # Custos e dimensionamento
 
+## Confirmação de entrega
+
+A aplicação utiliza o SMTP homologado pela empresa, sujeito à franquia e aos limites do remetente. O agendamento de cinco minutos pode iniciar até 288 execuções por dia por ambiente habilitado. Antes de ativar o workflow em repositório privado, estime os minutos do runner para os dois ambientes, inclusive consultas sem pedidos. Um executor dedicado já mantido pela empresa pode chamar o mesmo script Python com as mesmas permissões. As fotos de entrega e suas cópias entram no orçamento de mídia e de backup. Não há serviço de SMS contratado.
+
 Esta etapa utiliza Node, PostgreSQL, Supabase Auth, PostgREST, Mailpit e armazenamento local no computador. Nenhum recurso de nuvem foi contratado ou publicado. Os custos locais dependem de disco, memória e energia já disponíveis.
 
 | Componente futuro | Medida que determina o custo |

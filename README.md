@@ -43,6 +43,17 @@ O custodiante registra a avaliação, o orçamento e a aprovação do cliente. P
 
 Na retirada, registre as fotografias finais e as condições de cada peça, confira identificação, peso e pagamento quando aplicáveis e colha a assinatura na tela. O PDF de retirada pode ser impresso ou baixado. Seu QR abre a ordem sob autenticação. Para uma reclamação, use os controles de contestação ou retenção da própria ordem. As rotinas de nuvem e suas credenciais estão documentadas em DEPLOYMENT.md.
 
+## Expedir uma venda
+
+1. Em **Entregas**, a gerência cadastra a identificação, telefone e transportadora da pessoa com perfil de motoboy e libera o transporte.
+2. Registre a venda das unidades no histórico patrimonial, usando a mesma referência comercial para as peças da venda. O vendedor informa essa referência, os códigos das peças, destinatário, endereço completo, pagamento, previsão e entregador. O banco calcula quantidade e valor com base nas peças. Para uma venda antiga de uma unidade sem referência, use o identificador do evento **Venda** mostrado no histórico.
+3. Fotografe a embalagem. Outra pessoa da gerência confere o endereço e o contato com o comprovante original da venda e registra a referência da conferência. Corrigir o endereço antes do aceite do motoboy exige nova aprovação. Após o aceite, trate endereço incorreto como ocorrência e confira o retorno na loja.
+4. No celular, o entregador abre **Minhas entregas** e confirma as peças e o lacre. Um funcionário registra a saída física. Em alto risco, outra pessoa além do solicitante precisa confirmar a saída.
+5. Na entrega, o motoboy seleciona exatamente as peças apresentadas. O cliente abre o link no próprio e-mail, confere os códigos e confirma o recebimento. Com o canal independente desabilitado na aprovação, uma pessoa da gerência pode registrar a confirmação que obteve diretamente do destinatário, informando nome e evidência do contato. O comprovante identifica esse método como de menor segurança.
+6. Abra a cadeia de custódia para imprimir os comprovantes. Para retorno, leia ou digite os códigos das peças efetivamente recebidas e informe o local e o estado físico. A mercadoria vendida continua vinculada à venda. A devolução comercial é uma decisão posterior.
+
+O painel permite consultar pendências de autorização, andamento, conclusão e atraso. Os filtros por vendedor e motoboy também se aplicam às ocorrências e ao valor em transporte. No laboratório, a interface do Mailpit está na porta 56424 e o SMTP de teste escuta exclusivamente em `127.0.0.1:56425`.
+
 ## Verificações
 
 ```sh

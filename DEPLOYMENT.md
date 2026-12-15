@@ -1,6 +1,16 @@
 # Ambientes e entrega da Vivace
 
+## Canal independente de entregas
+
+O canal começa desligado. Homologue primeiro o domínio do remetente e uma caixa controlada pela loja. Para cada ambiente, provisione um login técnico PostgreSQL próprio, com conexão ao banco, `USAGE` no schema `private` e apenas `EXECUTE` em `private.delivery_next_email()`. Mantenha esse login fora do Worker e das contas de funcionários. O grupo de secrets `operacoes-staging` ou `operacoes-production` fornece `DELIVERY_MAIL_USER`, `DELIVERY_MAIL_DB_PASSWORD`, `SMTP_HOST`, `SMTP_FROM`, `SMTP_USER`, `SMTP_PASSWORD` e a CA do banco. O remetente usa TLS com verificação do servidor SMTP na porta 465.
+
+O workflow `delivery-mail.yml` usa `DELIVERY_MAIL_ENABLED=true` no repositório para habilitar execução a cada cinco minutos. A instalação também exige ativar `private.delivery_policy.email_enabled` no banco do ambiente aprovado. O painel não expõe essa configuração para alteração. Um runner pode iniciar após o horário previsto. A validade de 30 minutos começa na emissão. Monitore falhas de autenticação, entrega na caixa de destino e idade da fila. Se o link expirar, o motoboy solicita outra confirmação das peças ainda em transporte. Após interrupção do SMTP, a transação mantém a tentativa disponível para a próxima execução; uma mensagem de transação abortada poderá conter link inválido.
+
+Em homologação, simule a saída com duas contas distintas da loja, a coleta pelo entregador, a confirmação por uma caixa independente e a segunda abertura do link. Confira fotos privadas e ambos os comprovantes. Em rollback da aplicação, mantenha o banco com as proteções de custódia. Versões anteriores que tentem usar a movimentação genérica por motoboy terão a operação recusada.
+
 ## Mapa da instalação
+
+Na adoção da etapa 04, confira saídas genéricas antigas de motoboy ainda em transporte e propostas pendentes. Antes de aplicar as migrations em uma base com saídas abertas, reconcilie cada peça e seu comprovante pelo fluxo vigente. Recuse as propostas antigas pendentes e registre as novas solicitações no módulo Entregas. As migrations preservam os eventos históricos. O laboratório da Vivace foi conferido sem peças em trânsito por uma saída genérica antiga.
 
 | Ambiente | Aplicação | Identidade e dados | Fotografias | E-mail e automação |
 | --- | --- | --- | --- | --- |

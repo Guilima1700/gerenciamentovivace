@@ -1,5 +1,15 @@
 # Segurança e operação
 
+## Prevenção de desvio em entregas
+
+Todas as entregas exigem aprovação de destino por outra conta da gerência. O aprovador deve comparar destinatário, endereço e contato com o documento original da venda ou com um cadastro já verificado, e registrar a referência utilizada. O sistema não consulta um cadastro externo de endereços residenciais. O controle da situação relatada pela loja depende dessa conferência independente. O banco recusa o telefone do entregador como contato do destinatário e e-mails correspondentes a contas de funcionários.
+
+O limite inicial configurável é R$ 1.000. Pagamento parcial ou pendente também caracteriza alto risco. Nesses casos, o solicitante não pode confirmar a saída física. O fluxo separa o aceite do motoboy, a saída da loja e o recebimento pelo cliente. A autorização do entregador é conferida novamente nas etapas de transporte. A leitura do perfil motoboy se restringe às entregas atribuídas e à segurança da própria conta. Uma concessão individual de estoque ou financeiro não amplia o acesso desse perfil.
+
+Cada link contém um segredo aleatório de 256 bits, válido por 30 minutos da emissão para as peças daquela tentativa. O banco guarda seu SHA-256. O fragmento é retirado da barra do navegador e a confirmação exige ação explícita. A leitura da mensagem ou a abertura do link não transfere custódia. Uma nova tentativa, cancelamento ou contestação invalida a anterior. O formulário interno não exibe o segredo. A posse da caixa postal constitui a evidência de controle do canal. A equipe deve validar previamente quem é titular desse contato.
+
+A aprovação fixa o método admitido para a entrega. A ausência de canal permite conferência administrativa por outra pessoa da gerência, com recebedor e justificativa no comprovante. Uma indisponibilidade posterior do SMTP não rebaixa entregas já autorizadas para o canal independente. A localização é opcional e pontual, solicitada por botão no dispositivo. Coordenadas declaradas auxiliam a apuração e não comprovam, isoladamente, presença ou identidade.
+
 ## Entrada e sessões
 
 O cadastro público está desativado. O Auth aceita e-mail e senha para identidades provisionadas. Proprietária e administrador precisam concluir TOTP para acessar dados funcionais. Antes do segundo fator, a conta pode ler o próprio perfil mínimo para concluir o vínculo. Tokens com AAL1 não autorizam dados administrativos. [Supabase MFA](https://supabase.com/docs/guides/auth/auth-mfa/totp)
@@ -18,7 +28,7 @@ A recuperação envia uma resposta neutra e um link de uso único. A leitura ini
 
 ## Isolamento e fotografias
 
-Os módulos patrimoniais usam cinco permissões de consulta, cadastro, movimentação, contagem e aprovação. Gerência e administração recebem as cinco por padrão. Estoquista pode cadastrar, movimentar e contar. Vendedor pode consultar e movimentar. A gestão existente de exceções por pessoa também se aplica a essas ações. Troca, perda, motoboy, consignação e demonstração externa exigem outra pessoa autorizada. Para motoboy, o banco exige responsável ativo com esse perfil e destino externo previamente cadastrado. Mudanças nas instruções requerem outro pedido. As divergências de contagem exigem aprovação individual, com verificação dos responsáveis pela abertura, leitura e encerramento.
+Os módulos patrimoniais usam cinco permissões de consulta, cadastro, movimentação, contagem e aprovação. Gerência e administração recebem as cinco por padrão. Estoquista pode cadastrar, movimentar e contar. Vendedor pode consultar e movimentar. A gestão existente de exceções por pessoa também se aplica a essas ações. Troca, perda, consignação e demonstração externa exigem outra pessoa autorizada. O banco direciona as saídas e os retornos de motoboy ao módulo Entregas. As divergências de contagem exigem aprovação individual, com verificação dos responsáveis pela abertura, leitura e encerramento.
 
 Fotos de catálogo e de características individuais são acessíveis pela consulta patrimonial autenticada. O limite de três JPEG por cadastro contém o tamanho das respostas. Essas fotos descritivas têm finalidade distinta das evidências fotográficas de conclusão de ordens sujeitas à retenção de cinco meses.
 

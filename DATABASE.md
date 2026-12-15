@@ -1,5 +1,17 @@
 # Banco de dados
 
+## Entregas e custódia de mercadorias
+
+| Entidade privada | Finalidade |
+| --- | --- |
+| `couriers`, `delivery_policy` | Cadastro vinculado ao perfil, autorização, limite de risco e configuração do canal independente. |
+| `deliveries`, `delivery_items` | Destino, solicitante, aprovações, pagamento e peças individualizadas vinculadas a eventos de venda. Um índice único parcial reserva cada peça ativa para uma entrega. |
+| `delivery_events`, `delivery_requests` | Histórico imutável, comprovantes, versão esperada e recibos idempotentes por autor. |
+| `delivery_challenges` | Subconjunto de peças apresentado ao cliente e hash do segredo temporário. Uma tentativa aberta por entrega. |
+| `custody_events`, `operations`, `evidence`, `service_files`, `retention_holds` | Sequência por peça, vínculo à entrega, recebedor, conclusão, fotos, cópia privada e suspensão do expurgo. |
+
+A chave da venda é o evento patrimonial individual. A referência comercial agrupa suas peças. O valor declarado no painel resulta dos preços registrados no estoque quando a entrega é solicitada. O pagamento informado na solicitação e o valor em trânsito são dados logísticos. A conciliação financeira pertence à etapa comercial. A baixa no transporte, as movimentações individuais e o comprovante são gravados na mesma transação. A resolução de uma contestação sobre entrega concluída reinicia o prazo de retenção a partir da conclusão definitiva.
+
 PostgreSQL 17. O esquema público da Data API expõe consultas autorizadas e RPCs específicas. O esquema `private` contém a matriz de acesso e a futura base patrimonial.
 
 | Entidade | Finalidade e relações |
@@ -42,7 +54,7 @@ O cálculo de cinco meses usa meses de calendário em UTC e `completed_at`. Oper
 
 Migrations são aplicadas por ordem do prefixo. O laboratório registra nome e SHA-256 de cada arquivo, serializa a execução com advisory lock e confirma cada migration em sua própria transação. `supabase/seed.sql` contém uma localização fictícia. O provisionador cria contas através da API administrativa do Auth e insere os perfis correspondentes. As senhas são geradas localmente.
 
-A etapa 03 implementou itens de OS, transferência de custódia, autorizações de retirada, assinatura e comprovantes. O cadastro unificado de clientes e a atribuição logística do entregador pertencem a etapas posteriores. Vendas, fornecedores, financeiro, consignações, garantias e comissões exigirão migrations próprias na etapa comercial.
+A etapa 03 implementou itens de OS, transferência de custódia, autorizações de retirada, assinatura e comprovantes. A etapa 04 acrescentou a atribuição logística do entregador. O cadastro unificado de clientes, vendas comerciais, fornecedores, financeiro, consignações, garantias e comissões exigirão migrations próprias.
 
 ## Armazenamento e consultas na nuvem
 

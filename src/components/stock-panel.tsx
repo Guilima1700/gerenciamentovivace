@@ -141,9 +141,10 @@ export async function StockPanel({
             {place(e.location_id)} · {e.reason}
           </p>
           <small>
-            Autor {person(e.actor_id)} · Responsável {person(e.custodian_id)}
+            Autor {e.actor_id ? person(e.actor_id) : "Destinatário"} · Responsável {e.custodian_id ? person(e.custodian_id) : e.recipient}
+            {e.delivery_id && can("entrega.ler") && <> · <Link href={"/painel/entregas?id="+e.delivery_id}>Consultar entrega</Link></>}
             {e.approved_by && " · Aprovação " + person(e.approved_by)}{" "}
-            {e.order_ref}
+              {e.order_ref || (e.movement==="Venda" ? "Venda "+e.id : "")}
           </small>
         </div>
         <time>

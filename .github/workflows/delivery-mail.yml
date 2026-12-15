@@ -1,0 +1,51 @@
+name: Confirmações de entrega
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  enviar:
+    if: github.ref == 'refs/heads/main' && vars.DELIVERY_MAIL_ENABLED == 'true'
+    strategy:
+      fail-fast: false
+      matrix: { target: [staging, production] }
+    environment: operacoes-${{ matrix.target }}
+    concurrency: { group: 'email-entregas-${{ matrix.target }}', cancel-in-progress: false }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      VIVACE_ENV: ${{ matrix.target }}
+      APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+      OTHER_APP_ORIGIN: ${{ vars.OTHER_APP_ORIGIN }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      OTHER_PROJECT_REF: ${{ vars.OTHER_PROJECT_REF }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      PGHOST: ${{ vars.PGHOST }}
+      PGUSER: ${{ vars.DELIVERY_MAIL_USER }}
+      PGPORT: '5432'
+      PGDATABASE: postgres
+      PGSSLMODE: verify-full
+      MEDIA_ENDPOINT: ${{ vars.MEDIA_ENDPOINT }}
+      MEDIA_BUCKET: vivace-${{ matrix.target }}-privado
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir destino e preparar o cliente PostgreSQL
+        run: |
+          node scripts/cloud/target.mjs
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-psycopg2
+      - name: Processar fila privada de confirmações
+        env:
+          ROOT_CERT: ${{ secrets.ROOT_CERT }}
+          PGUSER: ${{ vars.DELIVERY_MAIL_USER }}
+          PGPASSWORD: ${{ secrets.DELIVERY_MAIL_DB_PASSWORD }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ vars.SMTP_FROM }}
+        run: |
+          umask 077
+          printf '%s\n' "$ROOT_CERT" > "$RUNNER_TEMP/server.crt"
+          export PGSSLROOTCERT="$RUNNER_TEMP/server.crt"
+          /usr/bin/python3 scripts/cloud/delivery_mail.py

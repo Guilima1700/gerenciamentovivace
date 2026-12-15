@@ -54,6 +54,12 @@ try {
     not has_table_privilege('authenticated','private.custody_events','INSERT') and
     not has_function_privilege('authenticated','private.next_catalog_photo()','EXECUTE') and
     not has_function_privilege('authenticated','private.confirm_service_purge(uuid)','EXECUTE') and
+    not has_function_privilege('authenticated','private.delivery_next_email()','EXECUTE') and
+    not has_table_privilege('authenticated','private.delivery_challenges','SELECT') and
+    not exists (
+      select from private.deliveries d where d.status='Concluída'
+      and not exists (select from private.delivery_events e where e.delivery=d.id and e.kind='recebimento_cliente')
+    ) and
     not exists (
       select from private.service_files f join private.evidence e using(id)
       where (f.payload is not null and encode(sha256(f.payload),'hex')<>e.sha256)

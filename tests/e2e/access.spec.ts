@@ -50,7 +50,7 @@ test("conta operacional navega e só acessa os módulos autorizados", async ({
   const account = accounts.find((a) => a.email.startsWith("motoboy@"))!;
   await enter(page, account);
   await expect(
-    page.getByRole("heading", { name: "Painel de controle" }),
+    page.getByRole("heading", { name: "Minhas entregas" }),
   ).toBeVisible();
   await page.goto("/painel/seguranca");
   await expect(page.getByText("Esta sessão")).toBeVisible();
@@ -60,7 +60,7 @@ test("conta operacional navega e só acessa os módulos autorizados", async ({
   ).toHaveCount(0);
   await page.goto("/painel/entregas");
   await expect(
-    page.getByRole("heading", { name: "Módulo previsto" }),
+    page.getByRole("heading", { name: "Minhas entregas" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Sair da conta" }).click();
   await expect(page).toHaveURL(/\/acesso$/);

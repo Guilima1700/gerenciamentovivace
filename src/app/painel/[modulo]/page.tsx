@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { DeliveryPanel } from "@/components/delivery/panel";
 import Link from "next/link";
 import { ChevronRight, Layers3, ShieldCheck } from "lucide-react";
 import { authorized } from "@/lib/access";
@@ -20,8 +21,9 @@ export default async function Module({
   const { modulo } = await params;
   const item = catalog.find((i) => i[0] === modulo);
   if (!item) notFound();
-  const { db, permissions } = await authorized();
+  const { db, permissions, profile } = await authorized();
   const [slug, title] = item;
+  if (profile.role === "motoboy" && !["entregas","seguranca"].includes(slug)) redirect("/painel/entregas");
   if (!canOpenModule(item,permissions)) notFound();
   let content: React.ReactNode;
   if (["estoque","movimentacoes","inventario"].includes(slug)) {
@@ -30,6 +32,8 @@ export default async function Module({
     if(params.inventario && !/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(params.inventario)) notFound();
     params.pagina=String(Math.min(1000000,Math.max(1,parseInt(params.pagina)||1)));
     content=<StockPanel section={slug} params={params}/>;
+  } else if (slug === "entregas") {
+    content = <DeliveryPanel params={await searchParams}/>;
   } else if (slug === "manutencoes") {
     const params=Object.fromEntries(Object.entries(await searchParams).filter((pair):pair is [string,string]=>typeof pair[1]==="string"));
     content=<ServicePanel params={params}/>;

@@ -94,7 +94,7 @@ export function Navigation({
         <nav aria-label="Módulos">
           {groups.map((group) => {
             const items = group.items.filter((i) =>
-              canOpenModule(i, permissions),
+              canOpenModule(i, permissions) && (role !== "Motoboy" || ["entregas","seguranca"].includes(i[0])),
             );
             if (!items.length) return null;
             return (

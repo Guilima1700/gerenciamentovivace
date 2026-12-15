@@ -1,5 +1,11 @@
 # Backup e recuperação
 
+## Reconciliação logística
+
+Restaure com o remetente de confirmações e o expurgo suspensos. Compare os eventos de venda, a relação de peças reservadas, os aceites dos motoboys, as confirmações dos destinatários, os retornos físicos e as contestações com os comprovantes posteriores ao snapshot. Os dados SMTP ficam no cofre de segredos do ambiente. As mensagens não integram o dump. Mantenha restrito o acesso ao histórico de endereços, identificações e fotos.
+
+Antes da reabertura, invalide os desafios anteriores da base recuperada (`closed=true` e `digest=null`) e peça nova tentativa apenas para entregas reconciliadas ainda em transporte. Isso impede o reaproveitamento de um link cuja confirmação ocorreu após o snapshot. O teste local de restauração também verifica a existência de comprovante para entregas concluídas e a proteção da fila de segredos.
+
 ## Objetivos a aprovar
 
 | Evento | Perda máxima proposta (RPO) | Tempo para voltar (RTO) |

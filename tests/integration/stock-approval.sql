@@ -24,7 +24,7 @@ begin
  perform public.stock_command('aprovar',jsonb_build_object('pedido',order_id),gen_random_uuid());
  if not exists(select 1 from private.stock where id=unit_id and state='Vendida') or not exists(select 1 from private.stock where id=exchange_unit and state='Disponível') then raise exception 'Troca incompleta';end if;
  perform set_config('request.jwt.claims',original,true);
- foreach kind in array array['Devolução','Reserva','Devolução','Avaria','Envio para manutenção','Retorno de manutenção','Envio por motoboy','Retorno de entrega','Consignação','Devolução','Demonstração externa','Devolução','Perda'] loop
+ foreach kind in array array['Devolução','Reserva','Devolução','Avaria','Envio para manutenção','Retorno de manutenção','Consignação','Devolução','Demonstração externa','Devolução','Perda'] loop
  select sequence_no into strict seq from private.stock where id=unit_id;
  data:=jsonb_build_object('tipo',kind,'peca',unit_id,'versao',seq,'destino',case when kind in ('Envio por motoboy','Consignação','Demonstração externa') then remote_id else location_id end,'responsavel',case when kind='Envio por motoboy' then '00000000-0000-4000-8000-000000000022'::uuid else clerk end,'motivo','Teste do fluxo','ordem','OR1','destinatario','Recebedor autorizado');
  order_id:=public.stock_command('mover',data,gen_random_uuid());
@@ -36,7 +36,7 @@ begin
  end if;
  if (select sequence_no from private.stock where id=unit_id)<>seq+1 then raise exception 'Transição incompleta';end if;
  end loop;
- if (select count(distinct movement) from private.custody_events)<>15 then raise exception 'Cobertura de movimentos incompleta';end if;
+ if (select count(distinct movement) from private.custody_events)<>13 then raise exception 'Cobertura de movimentos fora de entrega incompleta';end if;
  unit_id:=public.stock_command('entrada',jsonb_build_object('produto',(select id from private.products where sku='TEST'),'codigo','CLIENTE01','cliente','Cliente de teste','destino',location_id,'origem','Cliente','motivo','Guarda','data',current_date),gen_random_uuid());
  begin
  perform public.stock_command('mover',jsonb_build_object('tipo','Venda','peca',unit_id,'versao',1,'destino',location_id,'responsavel',clerk,'motivo','Venda'),gen_random_uuid());

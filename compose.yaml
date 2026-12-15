@@ -58,7 +58,7 @@ services:
       PGRST_JWT_SECRET: ${JWT_SECRET}
   mail:
     image: public.ecr.aws/supabase/mailpit:v1.31.3
-    ports: ["127.0.0.1:56424:8025"]
+    ports: ["127.0.0.1:56424:8025", "127.0.0.1:56425:1025"]
   api:
     image: nginx:stable-alpine
     depends_on: [auth, rest]

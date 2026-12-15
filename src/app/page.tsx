@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { authorized } from "@/lib/access";
 export default async function Home() {
-  await authorized();
-  redirect("/painel/dashboard");
+  const {profile}=await authorized();
+  redirect(profile.role==="motoboy"?"/painel/entregas":"/painel/dashboard");
 }

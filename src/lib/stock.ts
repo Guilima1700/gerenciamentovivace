@@ -6,8 +6,6 @@ export const movements = [
   "Devolução",
   "Envio para manutenção",
   "Retorno de manutenção",
-  "Envio por motoboy",
-  "Retorno de entrega",
   "Consignação",
   "Demonstração externa",
   "Perda",
@@ -61,6 +59,8 @@ export type Piece = Product & {
   custodian_id: string;
 };
 export type EventRow = {
+  delivery_id?: string;
+  recipient?: string;
   id: string;
   piece_id: string;
   reference: string;
@@ -69,9 +69,9 @@ export type EventRow = {
   origin: string;
   location_id: string;
   reason: string;
-  actor_id: string;
+  actor_id: string | null;
   approved_by: string;
-  custodian_id: string;
+  custodian_id: string | null;
   occurred_at: string;
   order_ref: string;
 };
