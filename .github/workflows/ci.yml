@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker run --rm -v "$PWD/.github/workflows:/flows:ro" --entrypoint sh rhysd/actionlint:1.7.7 -ec 'actionlint /flows/*.yml'
       - uses: actions/setup-node@v4
         with: { node-version: 22.19.0, cache: npm }

@@ -29,7 +29,7 @@ jobs:
       MEDIA_ENDPOINT: ${{ vars.MEDIA_ENDPOINT }}
       MEDIA_BUCKET: vivace-${{ matrix.target }}-privado
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Conferir destino e preparar o cliente PostgreSQL
         run: |
           node scripts/cloud/target.mjs
