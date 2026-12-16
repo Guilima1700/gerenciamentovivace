@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker run --rm -v "$PWD/.github/workflows:/flows:ro" --entrypoint sh rhysd/actionlint:1.7.7 -ec 'actionlint /flows/*.yml'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22.19.0, cache: npm }
       - run: npm ci
       - run: npm audit --audit-level=high
