@@ -55,7 +55,7 @@
     "prettier": "3.10.2",
     "supabase": "2.122.1",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "vitest": "4.1.12",
     "wrangler": "4.173.1"
   }
